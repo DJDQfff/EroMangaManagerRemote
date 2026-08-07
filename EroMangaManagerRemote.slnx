@@ -14,7 +14,12 @@
       <Deploy />
     </Project>
   </Folder>
+  <Project Path="../EroMangaManager/Core/Core.csproj" />
   <Project Path="EroMangaManagerRemote/EroMangaManagerRemote.csproj">
     <Deploy />
+  </Project>
+  <Project Path="RemoteCore/RemoteCore.csproj" Id="df846e44-cac8-485b-9eab-04c782441298" />
+  <Project Path="UnoApp/UnoApp.csproj">
+    <Deploy Solution="Debug|*" />
   </Project>
 </Solution>
