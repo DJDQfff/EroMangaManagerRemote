@@ -50,7 +50,7 @@
     <AndroidSigningStorePass>512131415zcb</AndroidSigningStorePass>
     <AndroidSigningKeyPass>512131415zcb</AndroidSigningKeyPass>
     <AndroidSigningKeyAlias>djdqfff</AndroidSigningKeyAlias>
-    <AndroidSigningKeyStore>..\DJDQfff_new.pfx</AndroidSigningKeyStore>
+    <AndroidSigningKeyStore>..\..\DJDQfff_new.pfx</AndroidSigningKeyStore>
     <!-- Release 配置：关闭快速部署，禁用调试，确保可以存档发布 -->
     <AndroidFastDeploymentType></AndroidFastDeploymentType>
     <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>

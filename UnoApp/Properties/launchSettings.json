@@ -36,7 +36,6 @@
       "distributionName": "",
       "compatibleTargetFramework": "desktop"
     }
-
   },
   "iisSettings": {
     "windowsAuthentication": false,
