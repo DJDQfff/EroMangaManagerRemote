@@ -51,9 +51,14 @@ public class MangaAPIClient
 
     public Task<Stream> GetCoverStreamAsync(string mangaGuid)
     {
-        return client.GetStreamAsync($"/covers/{mangaGuid}");
+        return client.GetStreamAsync($"/covers/file/{mangaGuid}");
     }
-
+    // 修改方法签名，返回 byte[] 而不是 string
+    public async Task<byte[]> GetCoverBase64Async (string mangaGuid)
+    {
+        // 使用 GetByteArrayAsync 直接获取字节数组
+        return await client.GetByteArrayAsync($"/covers/base64/{mangaGuid}");
+    }
     public Task<Stream> GetMangaStreamAsync(string mangaGuid)
     {
         return client.GetStreamAsync($"/downloads/{mangaGuid}");

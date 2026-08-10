@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 
 using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace UnoApp;
 
@@ -16,8 +18,7 @@ public partial class Base64ToImageConverter : IValueConverter
             {
                 var bytes = System.Convert.FromBase64String(base64);
                 MemoryStream stream = new(bytes);
-
-                var bitmap = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();
+                BitmapImage bitmap = new ();
                 // Uno/WinUI 的 BitmapImage 支持从流同步设置源
                 bitmap.SetSource(stream.AsRandomAccessStream());
                 return bitmap;

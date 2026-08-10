@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Core.Models;
 
@@ -26,7 +26,13 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
     {
         await UpdateMangaCountPageAmount(SelectedGroup);
     }
-
+    private async Task GetBase64_Add(Manga manga)
+    {
+        // TODO 值转换器无法运行
+        var base64 = await _client.GetCoverBase64Async(manga.Guid);
+        manga.CoverUri = Convert.ToBase64String(base64);
+        Mangas.Add(manga);
+    }
     /// <summary>
     /// 异步下载封面到MemoryStream，转换为base64字符串，赋值给manga.CoverUri，并将 manga 添加到 Mangas 集合中
     /// 在xaml中通过base64toimageconverter值转换器将base64字符串转换为ImageSource显示
