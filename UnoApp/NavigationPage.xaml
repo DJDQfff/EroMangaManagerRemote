@@ -9,6 +9,7 @@
   Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
 >
   <Page.Resources>
+      <local:Base64ToImageConverter x:Key="Base64ToImageConverter" />
     <MenuFlyout x:Key="flyout" Opened="MenuFlyout_Opened">
       <MenuFlyoutItem
         Command="{Binding ViewModel.DeleteCommand, ElementName=rootPage}"
@@ -98,7 +99,7 @@
                     Grid.Column="0"
                     ContextFlyout="{StaticResource menuflyout}"
                     DataContext="{x:Bind}"
-                    Source="{x:Bind CoverUri, Converter={StaticResource base64toimageconverter}, Mode=OneWay}"
+                    Source="{x:Bind CoverUri, Converter={StaticResource Base64ToImageConverter}, Mode=OneWay}"
                     Stretch="Uniform"
                   />
                   <Grid Grid.Column="1" HorizontalAlignment="Stretch" RowDefinitions="auto,*">
