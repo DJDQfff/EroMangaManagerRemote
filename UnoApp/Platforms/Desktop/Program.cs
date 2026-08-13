@@ -5,7 +5,7 @@ namespace UnoApp.Platforms.Desktop;
 internal class Program
 {
     [STAThread]
-    public static void Main(string[] args)
+    public static void Main(string[] _)
     {
         App.InitializeLogging();
 

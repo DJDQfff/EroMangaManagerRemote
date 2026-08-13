@@ -10,7 +10,7 @@ public partial class App : Application
 
     public App()
     {
-        this.InitializeComponent();
+        InitializeComponent();
         var lastServer = ServerStorage.LoadLastServer() ?? "http://0.0.0.0:12965";
         App.MangaClient = new(lastServer);
     }

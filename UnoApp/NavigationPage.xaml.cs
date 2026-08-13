@@ -8,7 +8,7 @@ public sealed partial class NavigationPage : Page
 
     public NavigationPage()
     {
-        this.InitializeComponent();
+        InitializeComponent();
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -19,16 +19,19 @@ public sealed partial class NavigationPage : Page
         await ViewModel.SelectFirst();
     }
 
-    private async void Gridview_ItemClick(object sender, ItemClickEventArgs e)
+    private async void Gridview_ItemClick(object _, ItemClickEventArgs e)
     {
         if (e.ClickedItem is Manga manga)
         {
-            var container = MangaListView.ContainerFromItem(manga) as ListViewItem;
+            //var container = MangaListView.ContainerFromItem(manga) as ListViewItem;
             //var grid = container?.FindFirstDescendant<Grid>();
-            var progressbar = container?.FindName("progressbar") as ProgressBar;
-            progressbar?.Visibility = Visibility.Visible;
+            //var progressbar = container?.FindName("progressbar") as ProgressBar;
+            //progressbar?.Visibility = Visibility.Visible;
+            GlobalProgressBar.Visibility = Visibility.Visible;
             await ViewModel.OpenAsync(manga);
-            progressbar!.Visibility = Visibility.Collapsed;
+            GlobalProgressBar.Visibility = Visibility.Collapsed;
+
+            //progressbar?.Visibility = Visibility.Collapsed;
         }
 
         //TODO 下面可以显示下载进度，但安卓端有问题，暂时先直接下载后打开
@@ -108,7 +111,7 @@ public sealed partial class NavigationPage : Page
     //}
 
     private async void Navigationview_ItemInvoked(
-        NavigationView sender,
+        NavigationView _,
         NavigationViewItemInvokedEventArgs args
     )
     {
@@ -125,7 +128,7 @@ public sealed partial class NavigationPage : Page
         }
     }
 
-    private async void Numberbox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    private async void Numberbox_ValueChanged(NumberBox _, NumberBoxValueChangedEventArgs args)
     {
         if (navigationview.SelectedItem is MangasGroupDTO selectedGroup)
         {
@@ -152,45 +155,48 @@ public sealed partial class NavigationPage : Page
         }
     }
 
-    private void MenuFlyout_Opened(object sender, object e)
+    private void SharedMangaFlyout_Opening (object sender , object _)
     {
         if (sender is MenuFlyout { Target.DataContext: Manga currentManga } menuFlyout)
         {
-            if (menuFlyout.Items.First() is not MenuFlyoutItem deleteitem)
-            {
-                return;
-            }
-            // 无法在menuflyout里绑定到项，flyout写在resource里面后，绑定的源不是激活这个flyout的项
-            // 使用CommandParameter={Binding}获取到的是集合的最后一项。
-            // ai解释说：因为作为公用对象，所以只在创建的时候绑定了一次，即便后面触发源变了但绑定源没更新
-            deleteitem.CommandParameter = currentManga;
+            // 1. 处理“删除”菜单项的 Command
+            var deleteMenuItem = menuFlyout.Items.OfType<MenuFlyoutItem>()
+                                               .FirstOrDefault(x => x.Name == "DeleteMenuItem");
+                // 直接访问当前页面的 ViewModel，把 Command 赋给它
+                deleteMenuItem?.Command = ViewModel.DeleteCommand;
+                deleteMenuItem?.CommandParameter = currentManga;
 
-            // 这个也是一样，只能获取到集合最后一项，即便代码里设置了子item，显示的照样还是旧内容
-            // 直接移除旧的，
-            // 🔥 找到并移除旧的 SubItem
-            var oldSubItem = menuFlyout.Items.OfType<MenuFlyoutSubItem>().FirstOrDefault();
-            if (oldSubItem != null)
-            {
-                menuFlyout.Items.Remove(oldSubItem);
-            }
+            // 2. 处理“搜索Tag”子菜单（保持之前的逻辑）
+            //  找到那个占位的子菜单
+            var tagSubItem = menuFlyout.Items.OfType<MenuFlyoutSubItem>()
+                                           .FirstOrDefault(x => x.Name == "TagSubItem");
 
-            // 🔥 创建全新的 SubItem
-            var tagSubItem = new MenuFlyoutSubItem { Text = "搜索Tag" };
-            foreach (var tag in currentManga.Tags)
+            if (tagSubItem != null)
             {
-                MenuFlyoutItem menuItem = new()
+                // 清空旧数据并重新生成（因为是在 Opening 阶段，不会引起视觉闪烁）
+                tagSubItem.Items.Clear();
+
+                foreach (var tag in currentManga.Tags)
                 {
-                    Text = tag,
-                    Tag = tag, // 把 tag 字符串存在 Tag 属性里
-                    Command = ViewModel.SearchByTagCommand,
-                    CommandParameter = tag,
-                };
-                // 添加到子菜单中
-                tagSubItem.Items.Add(menuItem);
+                    var menuItem = new MenuFlyoutItem
+                    {
+                        Text = tag ,
+                        Command = ViewModel.SearchByTagCommand ,
+                        CommandParameter = tag
+                    };
+                    tagSubItem.Items.Add(menuItem);
+                }
             }
-            // 添加到菜单
-            menuFlyout.Items.Add(tagSubItem);
-            tagSubItem.UpdateLayout();
         }
+    }
+
+    /// <summary>
+    ///  标记Grid的ContextRequested事件为Handled，防止在安卓端长按时触发单击事件，导致打开漫画。
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="args"></param>
+    private void Grid_ContextRequested (UIElement _ , Microsoft.UI.Xaml.Input.ContextRequestedEventArgs args)
+    {
+        args.Handled = true;
     }
 }

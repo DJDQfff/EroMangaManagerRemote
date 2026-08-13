@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+
 using Core.Models;
+
+using SharpCompress.IO;
 
 namespace UnoApp;
 
@@ -118,9 +121,10 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
             Windows.Storage.CreationCollisionOption.ReplaceExisting
         );
         using var stream = await storagefile.OpenStreamForWriteAsync();
-        var file = await _client.GetMangaStreamAsync(manga.Guid);
-        await file.CopyToAsync(stream);
-
+        using var file = await _client.GetMangaStreamAsync(manga.Guid);
+        // 【关键优化】使用 8KB 的缓冲区进行流式拷贝，避免将整个大文件加载到内存中
+        // 这样无论文件是 10MB 还是 1GB，内存占用始终保持在极低水平
+        await file.CopyToAsync(stream,8192);
         AndroidOperation.Open(storagefile.Path);
 #endif
     }

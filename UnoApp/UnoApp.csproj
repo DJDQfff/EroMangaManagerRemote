@@ -57,6 +57,7 @@
     <AndroidDebuggable>True</AndroidDebuggable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
     <PackageReference Include="DJDQfff.BaiduTranslateAPI" />
   </ItemGroup>
   <ItemGroup>

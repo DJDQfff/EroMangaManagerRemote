@@ -4,7 +4,7 @@ public sealed partial class ConnectPage : Page
 {
     public ConnectPage()
     {
-        this.InitializeComponent();
+        InitializeComponent();
 
         string? lastServer = ServerStorage.LoadLastServer();
         if (!string.IsNullOrEmpty(lastServer))
@@ -42,7 +42,7 @@ public sealed partial class ConnectPage : Page
         catch { }
     }
 
-    private async void BtnConnect_Click(object sender, RoutedEventArgs e)
+    private async void BtnConnect_Click(object _, RoutedEventArgs e)
     {
         string url = GetServerUrl();
 
