@@ -48,7 +48,12 @@ public class MangaAPIClient
     {
         return client.GetFromJsonAsync<IEnumerable<MangasGroupDTO>>("/folders/basicinfo");
     }
-
+    // 修改返回类型为 string，因为它只是生成一个 URL 字符串，不是异步操作
+    public string GetCoverUri (string mangaGuid)
+    {
+        // 拼接完整的图片 URL，例如: http://192.168.1.108:12965/covers/file/{guid}
+        return $"{client.BaseAddress}covers/file/{mangaGuid}";
+    }
     public Task<Stream> GetCoverStreamAsync(string mangaGuid)
     {
         return client.GetStreamAsync($"/covers/file/{mangaGuid}");

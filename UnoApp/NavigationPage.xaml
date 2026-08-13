@@ -99,7 +99,7 @@
                     Grid.Column="0"
                     ContextFlyout="{StaticResource menuflyout}"
                     DataContext="{x:Bind}"
-                    Source="{x:Bind CoverUri, Converter={StaticResource Base64ToImageConverter}, Mode=OneWay}"
+                    Source="{x:Bind CoverUri, Mode=OneWay}"
                     Stretch="Uniform"
                   />
                   <Grid Grid.Column="1" HorizontalAlignment="Stretch" RowDefinitions="auto,*">

@@ -26,18 +26,26 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
     {
         await UpdateMangaCountPageAmount(SelectedGroup);
     }
-    private async Task GetBase64_Add(Manga manga)
+
+    private void AddManga_SetCoverUri(Manga manga)
+    {
+        manga.CoverUri = _client.GetCoverUri(manga.Guid);
+        Mangas.Add(manga);
+    }
+
+    private async Task AddManga_SetBase64(Manga manga)
     {
         // TODO 值转换器无法运行
         var base64 = await _client.GetCoverBase64Async(manga.Guid);
         manga.CoverUri = Convert.ToBase64String(base64);
         Mangas.Add(manga);
     }
+
     /// <summary>
     /// 异步下载封面到MemoryStream，转换为base64字符串，赋值给manga.CoverUri，并将 manga 添加到 Mangas 集合中
     /// 在xaml中通过base64toimageconverter值转换器将base64字符串转换为ImageSource显示
     /// </summary>
-    private async Task LoadSetCover_Base64String_AddMangaAsync(Manga manga)
+    private async Task AddManga_DownloadBase64(Manga manga)
     {
         // 1. 下载到内存
         using MemoryStream? memoryStream = new();
@@ -56,8 +64,8 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
     /// </summary>
     /// <param name="manga"></param>
     /// <returns></returns>
-    [Obsolete("使用 LoadSetCover_Base64String_AddMangaAsync，避免IO读写")]
-    private async Task LoadSetCover_File_AddMangaAsync(Manga manga)
+    [Obsolete("使用 AddManga_DownloadBase64，避免IO读写")]
+    private async Task AddManga_File(Manga manga)
     {
         // 1. 异步创建临时文件
         var storageFile = await ApplicationData
@@ -154,7 +162,7 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
         Mangas.Clear();
         foreach (var m in mangas!)
         {
-            await LoadSetCover_Base64String_AddMangaAsync(m);
+             AddManga_SetCoverUri(m);
         }
     }
 
@@ -175,7 +183,7 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
             var mangas = await _client.GetSequenceMangasAsync(SelectedGroup.Guid, random, 1);
 
             var manga = mangas.First();
-            await LoadSetCover_Base64String_AddMangaAsync(manga);
+             AddManga_SetCoverUri(manga);
         }
     }
 
@@ -190,7 +198,7 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
         var result = _client.GetMangasByTagAsync(tagName);
         await foreach (var manga in result)
         {
-            await LoadSetCover_Base64String_AddMangaAsync(manga);
+             AddManga_SetCoverUri(manga);
         }
         //Mangas = new ObservableCollection<Manga>(result!);
     }
