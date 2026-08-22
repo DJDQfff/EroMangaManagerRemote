@@ -23,15 +23,13 @@ public sealed partial class NavigationPage : Page
     {
         if (e.ClickedItem is Manga manga)
         {
-            //var container = MangaListView.ContainerFromItem(manga) as ListViewItem;
+            var container = MangaListView.ContainerFromItem(manga) as ListViewItem;
             //var grid = container?.FindFirstDescendant<Grid>();
-            //var progressbar = container?.FindName("progressbar") as ProgressBar;
-            //progressbar?.Visibility = Visibility.Visible;
-            GlobalProgressBar.Visibility = Visibility.Visible;
+            var progressbar = container?.FindName("progressbar") as ProgressBar;
+            progressbar?.Visibility = Visibility.Visible;
             await ViewModel.OpenAsync(manga);
-            GlobalProgressBar.Visibility = Visibility.Collapsed;
 
-            //progressbar?.Visibility = Visibility.Collapsed;
+            progressbar?.Visibility = Visibility.Collapsed;
         }
 
         //TODO 下面可以显示下载进度，但安卓端有问题，暂时先直接下载后打开
@@ -190,13 +188,4 @@ public sealed partial class NavigationPage : Page
         }
     }
 
-    /// <summary>
-    ///  标记Grid的ContextRequested事件为Handled，防止在安卓端长按时触发单击事件，导致打开漫画。
-    /// </summary>
-    /// <param name="sender"></param>
-    /// <param name="args"></param>
-    private void Grid_ContextRequested (UIElement _ , Microsoft.UI.Xaml.Input.ContextRequestedEventArgs args)
-    {
-        args.Handled = true;
-    }
 }

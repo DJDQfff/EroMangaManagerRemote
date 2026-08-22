@@ -186,7 +186,7 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
                     : Random.Shared.Next(SelectedGroup.Count - 1);
             var mangas = await _client.GetSequenceMangasAsync(SelectedGroup.Guid, random, 1);
 
-            var manga = mangas.First();
+            var manga = mangas!.First();
              AddManga_SetCoverUri(manga);
         }
     }
