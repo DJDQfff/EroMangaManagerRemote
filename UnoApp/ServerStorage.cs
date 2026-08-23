@@ -1,10 +1,10 @@
 namespace UnoApp;
 
-public static class ServerStorage
+public  class ServerStorage
 {
-    private const string Key = "last_server_url";
+    private readonly string Key = "last_server_url";
 
-    public static string? LoadLastServer()
+    public  string? LoadLastServer()
     {
         if (ApplicationData.Current.LocalSettings.Values.TryGetValue(Key, out object? value))
         {
@@ -15,7 +15,7 @@ public static class ServerStorage
         return null;
     }
 
-    public static void SaveServer(string url)
+    public  void SaveServer(string url)
     {
         ApplicationData.Current.LocalSettings.Values[Key] = url.TrimEnd('/');
     }

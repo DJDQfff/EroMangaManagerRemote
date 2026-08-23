@@ -59,11 +59,22 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
     <PackageReference Include="DJDQfff.BaiduTranslateAPI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\EroMangaManager\Core\Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <UnoIcon Include="Assets\Icons\icon.svg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="ConnectDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
 </Project>

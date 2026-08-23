@@ -138,7 +138,11 @@ public partial class RemoteMangaViewModel(MangaAPIClient _client) : ObservableOb
 
         if (a.IsSuccessStatusCode)
         {
-            await this.UpdateMangaCountPageAmount(SelectedGroup);
+            await UpdateMangaCountPageAmount(SelectedGroup);
+        }
+        if (Mangas.Any())
+        {
+            await UpdateSelectedGroupRandomManga();
         }
     }
 

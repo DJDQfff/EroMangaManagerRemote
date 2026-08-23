@@ -6,66 +6,66 @@ public partial class App : Application
     /// Initializes the singleton application object. This is the first line of authored code
     /// executed, and as such is the logical equivalent of main() or WinMain().
     /// </summary>
-    public static MangaAPIClient MangaClient { get; set; } = null!;
+    public static IServiceProvider Services { get; private set; } = null!;
 
-    public App()
+    public App ()
     {
-        InitializeComponent();
-        var lastServer = ServerStorage.LoadLastServer() ?? "http://0.0.0.0:12965";
-        App.MangaClient = new(lastServer);
-    }
+        InitializeComponent(); 
+        ConfigureServices();
 
+    }
+    private void ConfigureServices ()
+    {
+        ServiceCollection services = new();
+        services.AddSingleton<ServerStorage>();
+        services.AddSingleton<MangaAPIClient>(); 
+        services.AddSingleton<MainWindow>();
+        services.AddTransient<ConnectPage>();
+        services.AddTransient<ConnectDialog>();
+        services.AddTransient<ConnectDialogHelper>();
+        services.AddSingleton<RemoteMangaViewModel>();
+        services.AddSingleton<NavigationPage>();
+        Services = services.BuildServiceProvider();
+
+
+    }
     protected Window? MainWindow { get; private set; }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched (LaunchActivatedEventArgs args)
     {
-        MainWindow = new();
+        MainWindow = Services.GetRequiredService<MainWindow>();
 #if DEBUG
 
         MainWindow.UseStudio();
 #endif
         // Do not repeat app initialization when the Window already has content,
         // just ensure that the window is active
-        if (MainWindow.Content is not Frame rootFrame)
+        if (MainWindow.Content is not SafeArea { Content: ContentControl rootFrame })
         {
             // Create a Frame to act as the navigation context and navigate to the first page
             rootFrame = new();
 
             // Place the frame in the current Window
             MainWindow.Content = rootFrame;
-
-            rootFrame.NavigationFailed += OnNavigationFailed;
         }
 
-        if (rootFrame.Content == null)
-        {
-            // When the navigation stack isn't restored navigate to the first page,
-            // configuring the new page by passing required information as a navigation
-            // parameter
-            rootFrame.Navigate(typeof(MainPage), args.Arguments);
-        }
 
         MainWindow.SetWindowIcon();
         // Ensure the current window is active
         MainWindow.Activate();
-    }
 
-    /// <summary>
-    /// Invoked when Navigation to a certain page fails
-    /// </summary>
-    /// <param name="sender">The Frame which failed navigation</param>
-    /// <param name="e">Details about the navigation failure</param>
-    void OnNavigationFailed(object sender, NavigationFailedEventArgs e)
-    {
-        throw new InvalidOperationException(
-            $"Failed to load {e.SourcePageType.FullName}: {e.Exception}"
-        );
+        var connect = await Services.GetRequiredService<MangaAPIClient>().CheckConnectionAsync();
+        rootFrame.Content ??= connect switch
+        {
+            true => Services.GetRequiredService<NavigationPage>(),
+            false => Services.GetRequiredService<ConnectPage>()
+        };
     }
 
     /// <summary>
     /// Configures global Uno Platform logging
     /// </summary>
-    public static void InitializeLogging()
+    public static void InitializeLogging ()
     {
 #if DEBUG
         // Logging is disabled by default for release builds, as it incurs a significant
@@ -94,9 +94,9 @@ public partial class App : Application
             builder.SetMinimumLevel(LogLevel.Information);
 
             // Default filters for Uno Platform namespaces
-            builder.AddFilter("Uno", LogLevel.Warning);
-            builder.AddFilter("Windows", LogLevel.Warning);
-            builder.AddFilter("Microsoft", LogLevel.Warning);
+            builder.AddFilter("Uno" , LogLevel.Warning);
+            builder.AddFilter("Windows" , LogLevel.Warning);
+            builder.AddFilter("Microsoft" , LogLevel.Warning);
 
             // Generic Xaml events
             // builder.AddFilter("Microsoft.UI.Xaml", LogLevel.Debug );

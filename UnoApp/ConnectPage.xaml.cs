@@ -2,10 +2,17 @@ namespace UnoApp;
 
 public sealed partial class ConnectPage : Page
 {
-    public ConnectPage()
+    readonly ServerStorage ServerStorage;
+    readonly MangaAPIClient MangaAPIClient;
+    readonly MainWindow MainWindow;
+    readonly NavigationPage NavigationPage;
+    public ConnectPage(ServerStorage serverStorage, MangaAPIClient client, MainWindow mainWindow, NavigationPage navigationPage)
     {
         InitializeComponent();
-
+        ServerStorage = serverStorage;
+        MangaAPIClient= client;
+        MainWindow = mainWindow;
+        NavigationPage = navigationPage;
         string? lastServer = ServerStorage.LoadLastServer();
         if (!string.IsNullOrEmpty(lastServer))
         {
@@ -51,7 +58,7 @@ public sealed partial class ConnectPage : Page
 
         try
         {
-            var client = new MangaAPIClient(url);
+            MangaAPIClient client = new (ServerStorage);
             bool isConnected = await client.CheckConnectionAsync();
 
             if (!isConnected)
@@ -61,8 +68,8 @@ public sealed partial class ConnectPage : Page
             }
 
             ServerStorage.SaveServer(url);
-            App.MangaClient = client;
-            Frame.Navigate(typeof(NavigationPage));
+            MangaAPIClient.UpdateBaseUrl(url);
+            MainWindow.mainFrame.Content = NavigationPage;
         }
         catch (HttpRequestException)
         {

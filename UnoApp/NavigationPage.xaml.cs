@@ -4,16 +4,18 @@ namespace UnoApp;
 
 public sealed partial class NavigationPage : Page
 {
-    public RemoteMangaViewModel ViewModel { get; } = new(App.MangaClient);
+    public RemoteMangaViewModel ViewModel { get; } 
 
-    public NavigationPage()
+    public NavigationPage(RemoteMangaViewModel remoteMangaViewModel)
     {
         InitializeComponent();
+        ViewModel = remoteMangaViewModel;
+        _ = FirstNavigatedTo();
+
     }
 
-    protected override async void OnNavigatedTo(NavigationEventArgs e)
+       async Task FirstNavigatedTo( )
     {
-        base.OnNavigatedTo(e);
         await ViewModel.GetGroups();
 
         await ViewModel.SelectFirst();
